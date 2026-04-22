@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMA BSI Palembang - Portal Kelulusan</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-surface: #f8f6f1;
+      --text-main: #1a1a1a;
+      --accent-gold: #c9a84c;
+      --accent-secondary: #d4b35a;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+    }
+
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+    .font-body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes confettiDrop {
+      0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(800px) rotate(720deg); opacity: 0; }
+    }
+
+    .anim-fade-up { animation: fadeUp 0.7s ease-out forwards; }
+    .anim-delay-1 { animation-delay: 0.15s; opacity: 0; }
+    .anim-delay-2 { animation-delay: 0.3s; opacity: 0; }
+    .anim-delay-3 { animation-delay: 0.45s; opacity: 0; }
+    .anim-delay-4 { animation-delay: 0.6s; opacity: 0; }
+
+    .gold-shimmer {
+      background: linear-gradient(90deg, var(--accent-gold), #f0d878, var(--accent-gold));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .ornament-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+    }
+
+    .input-field {
+      background: rgba(201,168,76,0.05);
+      border: 2px solid rgba(201,168,76,0.2);
+      transition: all 0.3s ease;
+    }
+    .input-field:focus {
+      background: rgba(201,168,76,0.08);
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+      outline: none;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--accent-gold), #d4b35a);
+      color: #fff;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(201,168,76,0.3); }
+    .btn-gold:active { transform: translateY(0); }
+
+    .card-hover {
+      transition: all 0.3s ease;
+      border: 2px solid rgba(201,168,76,0.15);
+    }
+    .card-hover:hover {
+      border-color: var(--accent-gold);
+      box-shadow: 0 8px 30px rgba(201,168,76,0.15);
+      transform: translateY(-4px);
+    }
+
+    .status-lulus { color: var(--accent-gold); }
+    .status-tidak { color: #d9534f; }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    header {
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    footer {
+      border-top: 1px solid rgba(201,168,76,0.15);
+      background: var(--bg-surface);
+    }
+
+    .hero-section {
+      background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(212,179,90,0.05));
+      border-bottom: 2px solid rgba(201,168,76,0.15);
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      padding: 2rem;
+      border-radius: 1rem;
+      text-align: center;
+      border: 1px solid rgba(201,168,76,0.15);
+    }
+
+    .stat-number { font-size: 2.5rem; font-weight: 800; color: var(--accent-gold); }
+    .stat-label { color: var(--text-main); opacity: 0.7; margin-top: 0.5rem; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="font-body">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-50 bg-white">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+  <div class="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center bg-white border">
+    <img 
+      src="assets/logo-bsi.jpg.jpeg" 
+      alt="Logo SMA BSI Palembang" 
+      class="w-full h-full object-contain"
+    >
+
+  </div>
+     <div>
+      <p class="font-bold text-sm" style="color: var(--accent-gold);">SMA BSI</p>
+      <p class="text-xs opacity-70">Palembang</p>
+     </div>
+    </div>
+    <nav class="hidden md:flex gap-8">
+     <button onclick="showPage('home')" class="nav-link font-500 hover:text-accent-gold transition">Beranda</button> <button onclick="showPage('cek')" class="nav-link font-500 hover:text-accent-gold transition">Cek Kelulusan</button> <button onclick="showPage('info')" class="nav-link font-500 hover:text-accent-gold transition">Informasi</button>
+    </nav><button id="menu-toggle" class="md:hidden p-2"> <i data-lucide="menu" style="width:24px;height:24px;"></i> </button>
+   </div><!-- Mobile Menu -->
+   <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200 bg-white">
+    <button onclick="showPage('home')" class="w-full text-left px-4 py-3 hover:bg-gray-50 font-500">Beranda</button> <button onclick="showPage('cek')" class="w-full text-left px-4 py-3 hover:bg-gray-50 font-500">Cek Kelulusan</button> <button onclick="showPage('info')" class="w-full text-left px-4 py-3 hover:bg-gray-50 font-500">Informasi</button>
+   </div>
+  </header><!-- HOME PAGE -->
+  <div id="home" class="page active">
+   <!-- Hero Section -->
+   <section class="hero-section py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+     <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-800 mb-4 anim-fade-up">Portal Pengumuman<br><span class="gold-shimmer">Kelulusan</span></h1>
+     <p class="text-lg opacity-70 mb-8 anim-fade-up anim-delay-1 max-w-2xl mx-auto">Cek hasil kelulusan siswa SMA BSI Palembang dengan mudah dan cepat menggunakan nama dan NISN.</p><button onclick="showPage('cek')" class="btn-gold px-8 py-3 rounded-lg font-600 anim-fade-up anim-delay-2 inline-flex items-center gap-2"> <i data-lucide="arrow-right" style="width:20px;height:20px;"></i> Cek Sekarang </button>
+    </div>
+   </section><!-- Stats Section -->
+   <section class="py-16 px-4">
+    <div class="max-w-7xl mx-auto">
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="stat-box card-hover">
+       <i data-lucide="users" style="width:40px;height:40px; margin: 0 auto 1rem;"></i>
+       <div class="stat-number" id="stat-total">
+        247
+       </div>
+       <div class="stat-label">
+        Total Siswa
+       </div>
+      </div>
+      <div class="stat-box card-hover">
+       <i data-lucide="check-circle" style="width:40px;height:40px; margin: 0 auto 1rem;"></i>
+       <div class="stat-number status-lulus" id="stat-lulus">
+        198
+       </div>
+       <div class="stat-label">
+        Lulus
+       </div>
+      </div>
+      <div class="stat-box card-hover">
+       <i data-lucide="alert-circle" style="width:40px;height:40px; margin: 0 auto 1rem;"></i>
+       <div class="stat-number status-tidak" id="stat-tidak">
+        49
+       </div>
+       <div class="stat-label">
+        Tidak Lulus
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Info Cards -->
+   <section class="py-16 px-4 bg-gray-50">
+    <div class="max-w-7xl mx-auto">
+     <h2 class="font-display text-3xl font-700 text-center mb-12">Tahun Pelajaran</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card-hover p-8 bg-white rounded-xl">
+       <i data-lucide="calendar" style="width:32px;height:32px; margin-bottom: 1rem;"></i>
+       <h3 class="font-display text-xl font-700 mb-2">2025/2026</h3>
+       <p class="opacity-70">Pengumuman kelulusan tahun akademik terbaru tersedia di portal ini.</p>
+      </div>
+      <div class="card-hover p-8 bg-white rounded-xl">
+       <i data-lucide="info" style="width:32px;height:32px; margin-bottom: 1rem;"></i>
+       <h3 class="font-display text-xl font-700 mb-2">Informasi Penting</h3>
+       <p class="opacity-70">Hubungi pihak sekolah untuk bantuan atau pertanyaan lebih lanjut.</p>
+      </div>
+     </div>
+    </div>
+   </section>
+  </div><!-- CEK KELULUSAN PAGE -->
+  <div id="cek" class="page">
+   <div class="min-h-screen py-12 px-4">
+    <div class="max-w-2xl mx-auto">
+     <div class="text-center mb-12">
+      <h1 class="font-display text-4xl font-800 mb-4">Cek Kelulusan</h1>
+      <p class="text-lg opacity-70">Masukkan Nama Lengkap dan NISN Anda</p>
+     </div>
+     <div class="bg-white p-8 rounded-2xl" style="border: 2px solid rgba(201,168,76,0.15); box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+      <form id="search-form" onsubmit="return false;">
+       <div class="mb-6">
+        <label for="input-nama" class="block text-sm font-600 mb-2" style="color: var(--accent-gold);">Nama Lengkap</label> <input type="text" id="input-nama" class="input-field w-full rounded-lg px-4 py-3" placeholder="Contoh: Ahmad Rizki Pratama" autocomplete="off">
+       </div>
+       <div class="mb-6">
+        <label for="input-nisn" class="block text-sm font-600 mb-2" style="color: var(--accent-gold);">NISN</label> <input type="text" id="input-nisn" class="input-field w-full rounded-lg px-4 py-3" placeholder="Contoh: 0012345001" autocomplete="off" inputmode="numeric">
+       </div>
+       <div id="error-msg" class="hidden mb-4 p-4 rounded-lg" style="background: rgba(217,83,79,0.1); border: 1px solid rgba(217,83,79,0.3); color: #d9534f;"></div><button type="submit" id="btn-search" class="btn-gold w-full py-3.5 rounded-lg font-600 flex items-center justify-center gap-2"> <i data-lucide="search" style="width:20px;height:20px;"></i> Cek Kelulusan </button>
+      </form>
+     </div><!-- Result Card -->
+     <div id="result-card" class="hidden mt-12 p-8 bg-white rounded-2xl" style="border: 2px solid rgba(201,168,76,0.2); box-shadow: 0 8px 30px rgba(0,0,0,0.1);">
+      <div id="confetti-container"></div>
+      <div id="status-badge" class="inline-flex items-center gap-2 px-6 py-3 rounded-full mb-6 font-600" style="background: rgba(201,168,76,0.1);">
+       <i data-lucide="award" id="status-icon" style="width:20px;height:20px;"></i> <span id="status-label"></span>
+      </div>
+      <div class="mb-6">
+       <h2 class="font-display text-3xl font-700 mb-2" id="result-name"></h2>
+       <p class="opacity-70">NISN: <span id="result-nisn" class="font-600"></span></p>
+      </div>
+      <div class="mb-6 p-5 bg-gray-50 rounded-lg space-y-3">
+       <div class="flex justify-between">
+        <span class="opacity-70">Kelas</span> <span class="font-600" id="result-kelas"></span>
+       </div>
+       <div class="flex justify-between">
+        <span class="opacity-70">Program</span> <span class="font-600" id="result-jurusan"></span>
+       </div>
+       <div class="flex justify-between">
+        <span class="opacity-70">Status</span> <span class="font-600" id="result-status-text"></span>
+       </div>
+      </div>
+      <p class="text-center mb-6 text-lg font-500" id="result-message"></p><button onclick="resetSearch()" class="w-full bg-gray-100 text-gray-800 py-3 rounded-lg font-600 hover:bg-gray-200 transition"> Cari Lagi </button>
+     </div>
+    </div>
+   </div>
+  </div><!-- INFO PAGE -->
+  <div id="info" class="page">
+   <div class="py-16 px-4">
+    <div class="max-w-3xl mx-auto">
+     <h1 class="font-display text-4xl font-800 mb-8">Informasi Penting</h1>
+     <div class="space-y-8">
+      <div class="p-6 bg-gray-50 rounded-xl">
+       <h3 class="font-display text-2xl font-700 mb-3">Cara Menggunakan Portal</h3>
+       <ol class="space-y-2 opacity-80">
+        <li>1. Klik menu "Cek Kelulusan"</li>
+        <li>2. Masukkan nama lengkap sesuai di rapor</li>
+        <li>3. Masukkan NISN dengan benar</li>
+        <li>4. Klik tombol "Cek Kelulusan"</li>
+        <li>5. Hasil akan ditampilkan secara instan</li>
+       </ol>
+      </div>
+      <div class="p-6 bg-gray-50 rounded-xl">
+       <h3 class="font-display text-2xl font-700 mb-3">FAQ</h3>
+       <div class="space-y-4">
+        <div>
+         <p class="font-600 mb-2">Q: Bagaimana jika hasil tidak sesuai?</p>
+         <p class="opacity-80">Hubungi bagian administrasi sekolah untuk verifikasi lebih lanjut.</p>
+        </div>
+        <div>
+         <p class="font-600 mb-2">Q: Lupa NISN?</p>
+         <p class="opacity-80">Tanyakan kepada guru BK atau bagian administrasi sekolah.</p>
+        </div>
+       </div>
+      </div>
+      <div class="p-6 bg-blue-50 border-l-4 border-blue-400 rounded">
+       <p class="font-600 mb-2">📢 Pengumuman Resmi</p>
+       <p class="opacity-80">Jika ada perbedaan hasil online dan manual, yang berlaku adalah dokumen yang telah disahkan oleh kepala sekolah.</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- FOOTER -->
+  <footer class="mt-16">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+     <div>
+      <h4 class="font-600 mb-4">SMA BSI Palembang</h4>
+      <p class="opacity-70 text-sm">Portal resmi pengumuman kelulusan siswa.</p>
+     </div>
+     <div>
+      <h4 class="font-600 mb-4">Navigasi</h4>
+      <ul class="space-y-2 text-sm opacity-70">
+       <li><a href="#" onclick="showPage('home')" class="hover:text-accent-gold">Beranda</a></li>
+       <li><a href="#" onclick="showPage('cek')" class="hover:text-accent-gold">Cek Kelulusan</a></li>
+       <li><a href="#" onclick="showPage('info')" class="hover:text-accent-gold">Informasi</a></li>
+      </ul>
+     </div>
+     <div>
+      <h4 class="font-600 mb-4">Kontak</h4>
+      <p class="text-sm opacity-70">Email: info@smabsipalembang.sch.id</p>
+      <p class="text-sm opacity-70">Telepon: (0711) XXXX-XXXX</p>
+     </div>
+    </div>
+    <div class="border-t border-gray-300 pt-8 text-center opacity-60 text-sm">
+     <p>© 2025 SMA BSI Palembang. Semua hak dilindungi.</p>
+    </div>
+   </div>
+  </footer>
+  <script>
+    // ========== STUDENT DATA ==========
+    const studentData = [
+      { nama: "A. Maulana Putra", nisn: "84287673", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Anisyah Laura", nisn: "88551874", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Arjuna Ryan mandala", nisn: "82076316", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Aurel Revalino", nisn: "71684306", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Bertha Anggraini Putri", nisn: "84281866", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Chelsy Ulfa Oktarina", nisn: "82785128", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Defa Rin Variza", nisn: "78405446", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Dewa Agung", nisn: "81654238", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Eka Septiani", nisn: "79080644", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Ferda Rani", nisn: "95898958", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Ibrahim", nisn: "88117055", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Inkasari", nisn: "87995333", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Irama", nisn: "89040899", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Khairunnisa Muslimah", nisn: "87260592", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Laura", nisn: "83345275", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Lidia Amelia", nisn: "61816319", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "M. fariz Al hakim", nisn: "81403368", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "M. Rasya Sahara Putra", nisn: "81052059", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "M. Restu Imam", nisn: "86309914", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Moza Ananta Putri", nisn: "3089846113", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Muhammad Yansyah Putra", nisn: "82597166", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Noval Adriansyah", nisn: "85826758", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Nur Maliza", nisn: "76728338", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Olivia", nisn: "72468429", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Raden Agus Setiawan", nisn: "81098383", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Rian Juliansyah", nisn: "86303973", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Santi", nisn: "55385146", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Siti Anisah", nisn: "73639261", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Sri Wahyuni Hartati", nisn: "69428983", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+      { nama: "Vinisa Decha Aprillia", nisn: "84347188", kelas: "XII", jurusan: "Umum", status: "LULUS" },
+    ];
+
+    const defaultConfig = {
+      school_name: "SMA BSI Palembang",
+      academic_year: "2025/2026",
+      announcement_title: "Pengumuman Kelulusan",
+      disclaimer_text: "Jika ada perbedaan hasil pengumuman online dan manual, maka yang menjadi acuan adalah dokumen kelulusan yang telah disahkan dan ditandatangani oleh kepala sekolah."
+    };
+
+    // ========== PAGE NAVIGATION ==========
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo(0, 0);
+      document.getElementById('mobile-menu').classList.add('hidden');
+    }
+
+    document.getElementById('menu-toggle').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    // ========== SEARCH LOGIC ==========
+    function findStudent(nama, nisn) {
+      const cleanNama = nama.trim().toLowerCase();
+      const cleanNisn = nisn.trim();
+      return studentData.find(s => s.nama.toLowerCase() === cleanNama && s.nisn === cleanNisn);
+    }
+
+    function launchConfetti() {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#c9a84c','#f0d878','#e8dcc8','#d4b35a'];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.top = '0px';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animation = `confettiDrop ${Math.random() * 2 + 2}s ease-in ${Math.random() * 0.5}s forwards`;
+        container.appendChild(piece);
+      }
+      setTimeout(() => container.innerHTML = '', 3000);
+    }
+
+    function showResult(student) {
+      document.getElementById('result-name').textContent = student.nama;
+      document.getElementById('result-nisn').textContent = student.nisn;
+      document.getElementById('result-kelas').textContent = student.kelas;
+      document.getElementById('result-jurusan').textContent = student.jurusan;
+
+      const badge = document.getElementById('status-badge');
+      const statusLabel = document.getElementById('status-label');
+      const statusText = document.getElementById('result-status-text');
+      const statusIcon = document.getElementById('status-icon');
+      const resultMsg = document.getElementById('result-message');
+
+      if (student.status === 'LULUS') {
+        badge.style.color = 'var(--accent-gold)';
+        statusLabel.textContent = '✓ LULUS';
+        statusText.classList.add('status-lulus');
+        statusText.classList.remove('status-tidak');
+        statusText.textContent = 'LULUS';
+        resultMsg.textContent = '🎓 Selamat! Anda dinyatakan LULUS. Semoga sukses di masa depan!';
+        resultMsg.style.color = 'var(--accent-gold)';
+        launchConfetti();
+      } else {
+        badge.style.color = '#d9534f';
+        statusLabel.textContent = '✗ TIDAK LULUS';
+        statusText.classList.remove('status-lulus');
+        statusText.classList.add('status-tidak');
+        statusText.textContent = 'TIDAK LULUS';
+        resultMsg.textContent = 'Mohon maaf, Anda dinyatakan belum lulus. Hubungi sekolah untuk info lebih lanjut.';
+        resultMsg.style.color = '#d9534f';
+      }
+
+      document.getElementById('result-card').classList.remove('hidden');
+      window.scrollTo(0, document.getElementById('result-card').offsetTop - 100);
+    }
+
+    function resetSearch() {
+      document.getElementById('input-nama').value = '';
+      document.getElementById('input-nisn').value = '';
+      document.getElementById('result-card').classList.add('hidden');
+      document.getElementById('error-msg').classList.add('hidden');
+    }
+
+    // ========== FORM SUBMISSION ==========
+    document.getElementById('search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('error-msg').classList.add('hidden');
+
+      const nama = document.getElementById('input-nama').value.trim();
+      const nisn = document.getElementById('input-nisn').value.trim();
+
+      if (!nama || !nisn) {
+        document.getElementById('error-msg').textContent = 'Silakan masukkan Nama Lengkap dan NISN.';
+        document.getElementById('error-msg').classList.remove('hidden');
+        return;
+      }
+
+      if (!/^\d+$/.test(nisn)) {
+        document.getElementById('error-msg').textContent = 'NISN hanya boleh berisi angka.';
+        document.getElementById('error-msg').classList.remove('hidden');
+        return;
+      }
+
+      const student = findStudent(nama, nisn);
+      if (!student) {
+        document.getElementById('error-msg').textContent = 'Data tidak ditemukan. Pastikan Nama dan NISN sudah benar.';
+        document.getElementById('error-msg').classList.remove('hidden');
+        return;
+      }
+
+      showResult(student);
+    });
+
+    // ========== ELEMENT SDK ==========
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        const c = { ...defaultConfig, ...config };
+        document.querySelectorAll('[id*="school"]').forEach(el => {
+          if (el.textContent.includes('SMA') || el.textContent.includes('BSI')) {
+            el.textContent = c.school_name.toUpperCase();
+          }
+        });
+      },
+      mapToCapabilities: () => ({
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined,
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ["school_name", config.school_name || defaultConfig.school_name],
+        ["academic_year", config.academic_year || defaultConfig.academic_year],
+        ["announcement_title", config.announcement_title || defaultConfig.announcement_title],
+        ["disclaimer_text", config.disclaimer_text || defaultConfig.disclaimer_text],
+      ])
+    });
+
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f03e38d133ad25b',t:'MTc3Njg1MzE1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
